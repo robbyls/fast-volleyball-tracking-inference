@@ -15,12 +15,14 @@ videos=()
 
 usage() {
   cat >&2 <<EOF
-Usage: $0 [OPTIONS] VIDEO [VIDEO ...]
+Usage: $0 [OPTIONS] [VIDEO ...]
 
 Runs ball inference, rally calculation, then clean rally video export for each video.
-Videos may be outside the project. Each output is saved under OUTPUT_DIR/<video name>/.
+Pass video paths, --input-dir, or both. Videos may be outside the project. Each
+output is saved under OUTPUT_DIR/<video name>/.
 
 Options:
+  --input-dir PATH     Process supported video files directly in this folder
   --model PATH          ONNX model (default: VballNetV4c)
   --output-dir PATH     Output root (default: project output/)
   --padding SECONDS     Rally padding (default: 0.333)
@@ -37,6 +39,26 @@ while (($#)); do
     --model)
       (($# >= 2)) || { usage; exit 2; }
       model="$2"
+      shift 2
+      ;;
+    --input-dir)
+      (($# >= 2)) || { usage; exit 2; }
+      input_dir="$2"
+      if [[ "$input_dir" != /* ]]; then
+        input_dir="$invocation_dir/$input_dir"
+      fi
+      if [[ ! -d "$input_dir" ]]; then
+        echo "Input directory not found: $input_dir" >&2
+        exit 2
+      fi
+      while IFS= read -r -d '' video; do
+        videos+=("$video")
+      done < <(
+        find "$input_dir" -maxdepth 1 -type f \
+          \( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \
+             -o -iname '*.mkv' -o -iname '*.avi' -o -iname '*.webm' \) \
+          -print0
+      )
       shift 2
       ;;
     --output-dir)

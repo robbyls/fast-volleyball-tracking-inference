@@ -126,9 +126,9 @@ def _probe_video_fps(ffprobe: str, source: Path) -> float:
             "-select_streams",
             "v:0",
             "-show_entries",
-            "stream=r_frame_rate",
+            "stream=r_frame_rate,avg_frame_rate",
             "-of",
-            "default=noprint_wrappers=1:nokey=1",
+            "json",
             str(source),
         ],
         check=True,
@@ -136,12 +136,24 @@ def _probe_video_fps(ffprobe: str, source: Path) -> float:
         text=True,
     )
     try:
-        fps = float(fractions.Fraction(result.stdout.strip()))
-    except (ValueError, ZeroDivisionError) as exc:
+        streams = json.loads(result.stdout).get("streams", [])
+    except (AttributeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Could not read a valid frame rate from {source}") from exc
-    if fps <= 0:
-        raise ValueError(f"Invalid video frame rate reported for {source}: {fps}")
-    return fps
+
+    # Some files or FFprobe builds return more than one matching stream even
+    # when v:0 is requested. Parse the structured stream entries individually
+    # instead of treating the combined output as one fraction.
+    for stream in streams:
+        for value in (stream.get("r_frame_rate"), stream.get("avg_frame_rate")):
+            if not value or value in {"0/0", "N/A"}:
+                continue
+            try:
+                fps = float(fractions.Fraction(value))
+            except (ValueError, ZeroDivisionError):
+                continue
+            if fps > 0:
+                return fps
+    raise ValueError(f"Could not read a valid frame rate from {source}")
 
 
 def _extract_copy(ffmpeg: str, source: str, interval: Interval, output: Path) -> None:
@@ -245,7 +257,9 @@ def _concat_copy(ffmpeg: str, segments: list[Path], output: Path) -> None:
                 "-i",
                 str(concat_file),
                 "-map",
-                "0",
+                "0:v:0",
+                "-map",
+                "0:a:0?",
                 "-c",
                 "copy",
                 "-movflags",

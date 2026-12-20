@@ -184,6 +184,15 @@ bash scripts/process_rally_videos.sh --output-dir output \
   ~/Downloads/IMG_8876.MOV
 ```
 
+Or process every supported video directly inside one folder, one after another:
+
+```bash
+bash scripts/process_rally_videos.sh --input-dir ~/Downloads --output-dir output
+```
+
+`--input-dir` scans that folder's top level for `.mp4`, `.mov`, `.m4v`, `.mkv`,
+`.avi` and `.webm` files. It does not scan nested folders.
+
 The default model is `models/VballNetV4c_seq9_grayscale_20260908_213829.onnx` and the
 default output root is the project's `output/` directory. Use `--beach` for beach
 volleyball tracking, or `--model PATH` to choose another ONNX model. `--padding`,
