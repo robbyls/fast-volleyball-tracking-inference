@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -155,7 +155,7 @@ wheels = [
 
 [[package]]
 name = "fast-volleyball-tracking-inference"
-version = "0.1.0"
+version = "0.2.0"
 source = { virtual = "." }
 dependencies = [
     { name = "celery", extra = ["redis"] },
@@ -164,6 +164,7 @@ dependencies = [
     { name = "opencv-python" },
     { name = "openvino" },
     { name = "pandas" },
+    { name = "portable-ffmpeg-full" },
     { name = "scipy" },
     { name = "seaborn" },
     { name = "tabulate" },
@@ -185,6 +186,7 @@ requires-dist = [
     { name = "opencv-python", specifier = ">=4.13.0.92" },
     { name = "openvino", specifier = ">=2026.2.1" },
     { name = "pandas", specifier = ">=3.0.3" },
+    { name = "portable-ffmpeg-full", specifier = ">=0.5.0,<0.6" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "scipy", specifier = ">=1.18.0" },
     { name = "seaborn", specifier = ">=0.13.2" },
@@ -521,6 +523,30 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f9/e2/3e91f31a7d2b083fe6ef3fa267035b518369d9511ffab804f839851d2779/pluggy-1.6.0.tar.gz", hash = "sha256:7dcc130b76258d33b90f61b658791dede3486c3e6bfb003ee5c9bfb396dd22f3", size = 69412, upload-time = "2025-05-15T12:30:07.975Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/54/20/4d324d65cc6d9205fabedc306948156824eb9f0ee1633355a8f7ec5c66bf/pluggy-1.6.0-py3-none-any.whl", hash = "sha256:e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746", size = 20538, upload-time = "2025-05-15T12:30:06.134Z" },
+]
+
+[[package]]
+name = "portable-ffmpeg"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/64/d6509bb79c4378efb480150596b2915de183c87b4123cc7c13496126d626/portable_ffmpeg-0.5.0.tar.gz", hash = "sha256:def745c013c687d56c8285734eb5f01741f49bae00b0495ddeaee56a5f5a2b3a", size = 99382, upload-time = "2026-11-01T16:55:18.33Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/f9/c4b061f08fac83490764f01e02114b7fa74e6b0ba0f9d0cf6eccf6efad7d/portable_ffmpeg-0.5.0-py3-none-any.whl", hash = "sha256:98f0f24e85721ea6f4a4998df158600f96a77093d4448b0d4b445eb874a8b2e5", size = 11342, upload-time = "2026-11-01T16:54:55.824Z" },
+]
+
+[[package]]
+name = "portable-ffmpeg-full"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "portable-ffmpeg" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/19/473fcb9720e08de2f18b3a4d4d50d4b048ff0d00fed978f7c1b30def70e0/portable_ffmpeg_full-0.5.0-py3-none-macosx_12_0_arm64.whl", hash = "sha256:c146f8c37e25f964c1333a65e27c42068e2b33b727a0ad67df8b7f523329e3b6", size = 23900365, upload-time = "2026-11-01T16:54:57.531Z" },
+    { url = "https://files.pythonhosted.org/packages/02/92/c30de4e25eb917575ba85adbe3ca2245d5813a76d93156b8f68046668724/portable_ffmpeg_full-0.5.0-py3-none-macosx_12_0_x86_64.whl", hash = "sha256:ee690f9165fe20e7ddea36c0c7f7697494c8f62d36419f7eaf3a6243b07d9485", size = 29741493, upload-time = "2026-11-01T16:55:00.801Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/22/19c9cc6cb788cf0af23d31a62e47b899ebe340d58d9c1c6a0a1f093407af/portable_ffmpeg_full-0.5.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:52b3eb145eb259a9a5115860c478a8149cd889dd92e659cb4f0def673c53e7dd", size = 58327661, upload-time = "2026-11-01T16:55:05.578Z" },
+    { url = "https://files.pythonhosted.org/packages/83/a6/791a4c00de84ecfe09c1361894d766750948c098551535c70c430ed7f188/portable_ffmpeg_full-0.5.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:8c5372652d49153687dd3276d8750527cf10dc5088c17122ab755db96c1c728a", size = 66335849, upload-time = "2026-11-01T16:55:10.733Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/30/f905280d9de37b5bf8d89dced7721b41685d5b7a137d7ea862d0483493dd/portable_ffmpeg_full-0.5.0-py3-none-win_amd64.whl", hash = "sha256:cfeb70fbde4582cef12b930ba5fa6cba10657c3bf23a1b36f0baeee089fc0c64", size = 61834962, upload-time = "2026-11-01T16:55:15.721Z" },
 ]
 
 [[package]]

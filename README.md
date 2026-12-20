@@ -11,7 +11,9 @@ High-speed pipeline for volleyball ball detection, rally extraction, and automat
 ## Pipeline
 1. `src/inference_onnx_seq_gray_v2.py` -> detects ball and writes `ball.csv` (and optional `predict.mp4`).
 2. `src/track_calculator.py` -> converts `ball.csv` to rally tracks (`track_*.json`).
-3. `src/track_processor.py` -> creates combined video (`combined.mp4`) or split rally clips.
+3. `src/track_processor.py` -> creates combined video (`combined.mp4`) or split rally clips;
+   `src/track_processor_ffmpeg.py` -> alternatively extracts clean rally footage from
+   the original video without tracking overlays.
 4. `src/make_reels.py` -> creates vertical 9:16 reels centered around ball trajectory.
 
 `src/track_calculator_with_court.py` is the court-aware variant of step 2. Given
@@ -128,6 +130,76 @@ output/gtu_20250316_002/
 - `--output_dir` - auto-resolves `tracks` and `combined.mp4` by video basename.
 - `--json_dir` - explicit tracks folder.
 - `--split_dir` - export each rally into a separate clip.
+
+### `src/track_processor_ffmpeg.py`
+This alternative uses the existing `track_*.json` rally classifications and extracts
+the selected time ranges directly from the original video. It does not run inference
+or draw any overlays. `portable-ffmpeg-full` supplies platform-matched FFmpeg and
+ffprobe executables inside the project virtual environment; `uv sync` restores them
+without changing the system installation or PATH.
+
+```bash
+uv run src/track_processor_ffmpeg.py \
+  --video_path ./IMG_8873.MOV \
+  --json_dir ./output/IMG_8873/tracks \
+  --output_dir ./output \
+  --padding 0.333
+```
+
+The combined result is `combined_clean.mp4`. By default FFmpeg stream-copies the
+original video and primary audio stream, preserving their encoded quality,
+resolution, frame rate, aspect ratio and colour metadata. Stream-copy cuts can
+start or end at a nearby keyframe. Add `--reencode` for frame-accurate video cuts
+with high-quality HEVC encoding (`libx265`, CRF 16, slow preset); audio remains
+stream-copied. The source's
+first audio stream is retained. Some iPhone MOVs include additional Apple spatial
+audio streams that MP4 cannot store, so those secondary streams are omitted.
+`--split_dir PATH` also writes one clean
+`rally_####.mp4` per merged interval into that folder. Overlapping or touching rally
+intervals are merged before extraction, so their footage appears once. `--padding`
+sets the seconds kept on both sides of each rally; it defaults to 10/30 seconds.
+
+Add `--transition 0.5` to crossfade between adjacent rally clips over half a second.
+A nonzero transition automatically enables high-quality video re-encoding and
+crossfades the primary audio stream too. This shortens the combined video by the
+transition length for each join. `--crf 20` or `--crf 22` can reduce file size
+compared with the default CRF 16, with some additional quality loss. CRF is a quality
+target, not a strict file size limit. `--preset fast` speeds up x265 encoding but can
+make a larger file than `medium` or `slow` at the same CRF. The separate clips written
+with `--split_dir` do not include transitions.
+
+`--output_dir` is the output root and defaults to `output`. The combined result is
+written to `<output_dir>/<video basename>/combined_clean.mp4`; if omitted,
+`--json_dir` resolves to `<output_dir>/<video basename>/tracks`.
+
+To run the full pipeline for one or more source videos, pass their paths to the batch
+wrapper. For every video it runs ONNX ball inference with `--only_csv`, recalculates
+the rally JSON, then creates `combined_clean.mp4`. Videos can live outside the
+workspace:
+
+```bash
+bash scripts/process_rally_videos.sh --output-dir output \
+  ~/Downloads/IMG_8873.MOV \
+  ~/Downloads/IMG_8875.MOV \
+  ~/Downloads/IMG_8876.MOV
+```
+
+The default model is `models/VballNetV4c_seq9_grayscale_20260908_213829.onnx` and the
+default output root is the project's `output/` directory. Use `--beach` for beach
+volleyball tracking, or `--model PATH` to choose another ONNX model. `--padding`,
+`--transition`, `--preset` and `--crf` configure the final compilation. Each video
+gets its own output subfolder with `ball.csv`, rally JSON files and
+`combined_clean.mp4`.
+
+Run the project-local FFmpeg tools through this wrapper. For example, compare the
+source and clean output stream properties with ffprobe:
+
+```bash
+uv run scripts/ffmpeg_tool.py ffprobe -v error -show_streams -show_format \
+  IMG_8873.MOV
+uv run scripts/ffmpeg_tool.py ffprobe -v error -show_streams -show_format \
+  output/IMG_8873/combined_clean.mp4
+```
 
 ### `src/show_rally.py`
 Interactive review of tracks over the source video:
